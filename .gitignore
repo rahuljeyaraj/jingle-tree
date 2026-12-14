@@ -1,0 +1,6 @@
+# Build output and editor files
+*.log
+__pycache__/
+.vscode/
+.DS_Store
+Thumbs.db
