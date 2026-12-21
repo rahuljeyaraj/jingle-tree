@@ -91,19 +91,39 @@ class Tree(Level):
         for s, x in zip(IDS, p):
             self.s.w2(s, 48, int(self.force * 10))
             self.s.w2(s, 42, int(x))                   # goal = where it is now, so nothing jumps when the motor comes on
-        self.s.goals(p, 200)
+        self.s.goals(p, 200); self.stiff()
         for s in IDS: self.s.w1(s, 40, 1)
         self.q, self.t = q, time.perf_counter()
-        self.hist = [q] * 8
+        self.hist = [q] * 8; self.sag, self.extra, self.run = np.zeros(6), np.zeros(6), None
     def limits(self, q):
         if abs(q[3:5]).max() > J2_MAX + 1e-6 or math.hypot(q[3], q[4]) > J2_LEAN + 1e-6: raise Stop(f'program fault: joint 2 told {np.round(q[3:5], 1)}')
         if abs(q[5]) > J3_MAX + 1e-6: raise Stop(f'program fault: joint 3 told {q[5]:.0f}')
         if q[:3].max() > ARM_MAX + 1e-6: raise Stop(f'program fault: joint 1 told {np.round(q[:3], 1)}')
-    def step(self, q, vmax):
-        """one tick: towards q, no joint faster than its vmax (deg/s), then look at the servos"""
+    AHEAD = .04         # s. See ahead in step()
+    PUSH = np.array([.2, .2, .2, .1, .1, 0])          # deg. Dry friction holds a slow joint until its goal is this far away, then it jumps: so the goal is put that much further on, the way it moves
+    STIFF = 64          # for the scenes. Slow sway on the tree, 2026-12-21, with 32 and no push / 64 and this push: motors standing still 18 / 6 % of the time (worst arm), no shaking
+    def stiff(self, p=32):
+        """how hard the servos pull towards their goal (register 21, from the factory 32). The settings stay locked (register 55 = 1), so this is gone when the power goes off"""
+        for s in IDS[:5]:
+            for a, v in ((55, 1), (21, int(p))):
+                for k in range(4):
+                    try: self.s.w1(s, a, v); break
+                    except Stop:
+                        if k == 3: raise
+    def step(self, q, vmax, ahead=None):
+        """one tick: towards q, no joint faster than its vmax (deg/s), then look at the servos.
+        ahead: where q will be AHEAD s from now. Then each servo gets the speed it needs just now, and a goal a little further on the same way that it never reaches, so it glides.
+        Without it they get a new goal every 20 ms at full speed: in slow moves they jump there and wait (measured 2026-12-21: standing still 20 % of the time)"""
         dt = 1 / HZ; d = np.asarray(q, float) - self.q; m = (abs(d) / (vmax * dt)).max()
         self.q = self.q + (d / m if m > 1 else d); self.limits(self.q)
-        self.s.goals(self.to_steps(self.q), 0)         # speed 0: no limit in the servo, the limit is here
+        if ahead is None: self.extra, self.run = self.extra * .97, None; self.s.goals(self.to_steps(self.q + self.extra), 0)         # speed 0: no limit in the servo, the limit is here
+        else:
+            g = np.asarray(ahead, float); self.limits(g); way = (g - self.q) / self.AHEAD
+            if hasattr(self, 'real'): self.sag = np.clip(self.sag - .6 * dt * np.clip(self.real - self.hist[-1], -3, 3), -1, 1)      # what the servos stay behind over a second or two: the tree's weight on the arms
+            self.extra = self.PUSH * np.tanh(way / 2) + self.sag * (1, 1, 1, 1, 1, 0)
+            if self.run is None: self.run = self.q.copy()
+            u = way + 10 * (self.q + self.extra - self.run); goal = self.run + .1 * u; self.run = self.run + u * dt      # run: where the servos' own moving goal is by now
+            sp = np.clip(abs(u) * STEPS, 12, 3400); self.s.goals(self.to_steps(goal), np.r_[sp[:3][self.order], sp[3:]])
         p, load, v, c = self.s.read(); real = self.to_q(p)
         if self.light and not self.dry: self.light(self.s.port, self.q, abs(d).max() / dt)
         self.hist = self.hist[1:] + [self.q]

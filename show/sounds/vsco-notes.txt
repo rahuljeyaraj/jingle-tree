@@ -67,3 +67,7 @@ https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%201%20Percussio
 https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%201%20Percussion/varMetal/Cymbals/susp/susp_hit_softmall_roll2_cresc.wav
 https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%201%20Percussion/varMetal/Cymbals/susp/susp_hit_softmall_roll5_long_p.wav
 https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_F%230_v1_rr1.wav
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%201%20Percussion/varMetal/various/sleighbell1_hit_1.wav
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%201%20Percussion/varMetal/various/sleighbell1_hit_2.wav
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%201%20Percussion/varMetal/various/sleighbell1_hit_3.wav
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%201%20Percussion/varMetal/various/sleighbell1_hit_quiet.wav

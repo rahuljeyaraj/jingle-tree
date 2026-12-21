@@ -22,7 +22,7 @@ from joint1 import kf, holder
 
 sin, cos, PI, TAU = math.sin, math.cos, math.pi, 2 * math.pi
 START, END, LENGTH = 4.02, 100.02, 103.0
-LEAD = 0.08                                              # the servos follow about 80 ms late, so they are told this much early
+LEAD, GLIDE_LEAD = .08, .01                              # s. The servos follow about 80 ms late, so they are told this much early. In a scene they glide, and follow 10 ms late
 MAX_SUM = 196 * 255
 HOLD_MIN = 30                                            # after a scene the tree stays up this long, then it sits down by itself
 PID = Path(__file__).resolve().with_name('holding.pid')
@@ -264,6 +264,7 @@ def main():
     try:
         if o.scene: leds.show(t.s.port, lights(o.part[0]).round().astype(int).tolist())       # a scene starts from the dark (or as --part begins): also while the tree stands up
         t.start(); t.go(Q[int(o.part[0] * HZ)], V(20, 8, 40)); hold = t.q.copy(); say('READY')
+        if o.scene: t.stiff(t.STIFF)
         t0, wait = None, time.time()
         if o.music: player, t0 = pi_music(*o.part); say(f'music from the Pi, song is {1000 * (time.perf_counter() - t0):.0f} ms in')
         while t0 is None:
@@ -273,7 +274,7 @@ def main():
             if stop or time.time() - wait > 60: raise Stop('no music')
             time.sleep(.0005)
             if t0 is None and time.perf_counter() - t.t > 1: t.step(hold, V(60, 60, 60))
-        t.t = time.perf_counter(); n0 = len(t.trace); last = -1; glow = np.zeros((N, 3))
+        t.t = time.perf_counter(); n0 = len(t.trace); last = -1; glow = np.array(lights(o.part[0]), float) if o.scene else np.zeros((N, 3))
         while True:
             T = time.perf_counter() - t0
             if T >= min(LENGTH, o.part[1]) - .2: break
@@ -281,8 +282,9 @@ def main():
             if stop: raise Stop('told to stop')
             glow = glow + .6 * (lights(T + .03) - glow)      # crisp on the note, without a hard flicker
             leds.show(t.s.port, glow.round().astype(int).tolist())
-            x = max(0, o.part[0] * HZ, min(len(Q) - 1.001, (T + LEAD) * HZ)); i = int(x); q = Q[i] + (Q[i + 1] - Q[i]) * (x - i)
-            try: t.step(q, V(400, 400, 400))
+            x = max(0, o.part[0] * HZ, min(len(Q) - 1.001, (T + (GLIDE_LEAD if o.scene else LEAD)) * HZ)); i = int(x); q = Q[i] + (Q[i + 1] - Q[i]) * (x - i)
+            z = min(len(Q) - 1.001, x + t.AHEAD * HZ); j = int(z); ahead = Q[j] + (Q[j + 1] - Q[j]) * (z - j) if o.scene else None      # scenes glide, see Tree.step
+            try: t.step(q, V(400, 400, 400), ahead)
             except Stop as e:
                 if 'impossible readings' not in str(e) or skipped > 5: raise
                 skipped += 1; t.s._last = t.s._rej = None; say('  bad reading, carrying on'); t.t = time.perf_counter()
@@ -291,7 +293,7 @@ def main():
         say(f'  lag {np.round(lag, 1)} deg | top speed {np.round(sp)} deg/s | load {np.round(load)} % | supply {vlo:.1f}-{vhi:.1f} V (joint 1, 2, 3)')
         if o.scene and not o.park:
             say(f'Done. Missed replies {t.s.misses}, bad readings {skipped}. The tree stays up, motors on, for {HOLD_MIN} min. To lower it: python jingle_dance.py --down')
-            Path(__file__).resolve().with_name('jingle-last-run.json').write_text(json.dumps(t.trace)); t.trace.clear(); hold_up(t, t.q.copy(), t0)
+            Path(__file__).resolve().with_name('jingle-last-run.json').write_text(json.dumps(t.trace)); t.trace.clear(); t.stiff(); hold_up(t, t.q.copy(), t0)
         leds.show(t.s.port, lights(LENGTH - .5 if o.scene else END + 1).round().astype(int).tolist()); t.park()
         say(f'Done. Missed replies {t.s.misses}, bad readings {skipped}. Motors off.')
     except Stop as e:

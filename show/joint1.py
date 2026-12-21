@@ -115,10 +115,10 @@ DEMO = (('look', 1), ('peek', 1), ('sway', 1), ('giggle', 1), ('hop', .6))   # 8
 class Stop(Exception): pass
 
 def holder():
-    """the process that holds the tree up after a scene (jingle_dance.py), or None"""
+    """the process that holds the tree up after a scene (jingle_dance.py's hold_up, whichever program called it), or None"""
     try:
         pid = int((Path(__file__).resolve().parent / 'holding.pid').read_text())
-        return pid if pid != os.getpid() and b'jingle_dance' in Path(f'/proc/{pid}/cmdline').read_bytes() else None
+        return pid if pid != os.getpid() and b'python' in Path(f'/proc/{pid}/cmdline').read_bytes() else None
     except (OSError, ValueError): return None
 
 class Servos:
@@ -178,8 +178,8 @@ class Servos:
         return ''
     def goals(self, pos, speed=0):
         self.gw.clearParam()
-        for s, p in zip(self.ids, pos):
-            p, v = int(round(p)), int(speed)
+        for s, p, v in zip(self.ids, pos, np.broadcast_to(speed, len(self.ids))):      # speed: one for all, or one per servo (steps/s, 0 = no limit)
+            p, v = int(round(p)), int(v)
             if not 0 <= p <= 4095: raise Stop(f'servo {s}: goal {p} is outside 0 to 4095')
             self.gw.addParam(s, [self.acc, p & 255, p >> 8, 0, 0, v & 255, v >> 8])
         self.gw.txPacket()
