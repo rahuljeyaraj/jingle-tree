@@ -4,3 +4,11 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Instrument recordings that show/ceremony_sound.py fetches, and files the player writes
+show/sounds/vsco/
+show/sounds/jingle_bells_120.wav
+show/*-last-run.json
+show/brightness.txt
+show/holding.pid
+.pio/

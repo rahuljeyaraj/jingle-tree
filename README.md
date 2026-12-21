@@ -15,3 +15,9 @@ takes shape.
 - A serial bus servo driver board
 - Lights inside each layer
 - A 3D-printed bending frame
+
+## What is here
+
+- [`models/`](models): the printed parts
+- [`show/`](show): the program that moves and lights the tree, scene by scene
+- [`firmware/led-bridge/`](firmware/led-bridge): one USB cable for servos and LEDs
