@@ -6,10 +6,10 @@
 A new scene: add it to SCENES. It must begin with the light and the pose that the scene before it ends with.
 """
 import numpy as np
-import ceremony, showoff
+import ceremony, deck, showoff
 
-SCENES = [ceremony, showoff]
-START = [0, ceremony.LENGTH - 1.7]                        # a scene begins while the last sound of the one before it fades, so the music never stops
+SCENES = [ceremony, showoff, deck]
+START = [0, ceremony.LENGTH - 1.7, ceremony.LENGTH - 1.7 + deck.FROM]                        # a scene begins while the last sound of the one before it fades, so the music never stops
 LENGTH = START[-1] + SCENES[-1].LENGTH
 showoff.GOLD = START[1]                                   # the twinkling of scene 1 simply goes on
 TITLE = 'The show'
@@ -24,8 +24,9 @@ class Joined:
     def body(self, b): i = max(k for k, t in enumerate(START) if t <= b / 2 or k == 0); d = self.parts[i]; return d.body((b / 2 - START[i] - d.start) * d.bps)      # b: beats at 120 a minute
     def servos(self, size=1.0):
         Q = [d.servos(size) for d in self.parts]
-        for a, b in zip(Q, Q[1:]): assert abs(a[-1] - b[0]).max() < .5, 'a scene does not begin in the pose the one before it ends with'
-        return self.join(Q)
+        J = self.join(Q)
+        for t in START[1:]: k = round(t * 50); assert abs(J[k] - J[k - 1]).max() < .5, f'a scene does not begin in the pose the one before it is in at {t:.1f} s'
+        return J
 def make(): return Joined()
 def lights(T):
     i = max(k for k in range(len(SCENES)) if T >= START[k] or k == 0); return SCENES[i].lights(T - START[i])
@@ -39,4 +40,4 @@ if __name__ == '__main__':
         if out is None: rate, out = R, np.zeros((int(LENGTH * R) + 1, 2))
         assert R == rate; n = int(round(t * R)); x = x[:len(out) - n]; out[n:n + len(x)] += x
     sf.write(D / 'show.wav', out, rate, subtype='PCM_16'); Q = make().servos(); step = max(abs(lights(t) - lights(t - .02)).max() for t in np.arange(START[1] - .5, START[1] + .5, .02))
-    print(f'{LENGTH:.1f} s | loudest {abs(out).max():.2f} | the largest jump of the motors {abs(np.diff(Q, axis=0)).max():.2f} deg a tick, of a lamp where the scenes meet {step:.0f} of 255')
+    print(f'{LENGTH:.1f} s | loudest {abs(out).max():.2f} | the largest jump of the motors {abs(np.diff(Q, axis=0)).max():.2f} deg a tick, of a lamp where scenes 1 and 2 meet {step:.0f} of 255')

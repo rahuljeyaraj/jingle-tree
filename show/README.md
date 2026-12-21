@@ -5,7 +5,8 @@ What makes the tree move, light up and play music. It is built scene by scene.
 | Scene | File | What happens |
 |---|---|---|
 | 1. Lighting up the tree | `ceremony.py` | Amber light fills the tree from the bottom. The star comes on, flares up, and its light runs down the tree and leaves it gold and twinkling. The tree stands still. |
-| 2. Head, sway, hop | `showoff.py` | The tree adds one move at a time, to a very slow Jingle Bells: it turns its head, then sways as well, then hops on top of both. |
+| 2. Head, sway, hop | `showoff.py` | The tree adds one move at a time, to a very slow Jingle Bells: it turns its head, then sways as well, then hops on top of both. It ends with a HEY, tall and bright. |
+| 3. Deck the Halls | `deck.py` | The celebration: one verse, every move lands on a sung word. The light follows the dance: it climbs when the tree rises, and on the side it leans to. |
 | All of it | `show.py` | Every scene, one after the other, without a break. |
 | Jingle Bells (work in progress) | `jingle_score.py` | The dance to the whole song. |
 
@@ -13,7 +14,7 @@ What makes the tree move, light up and play music. It is built scene by scene.
 
 The show runs on a Raspberry Pi 4. The PC only sends commands over SSH.
 
-- **On Windows:** double-click `Play the tree.bat`. Type `1` or `2` to play a scene, `a` for the whole show, `d` to lower the tree. The PC needs Python and an SSH host called `jingletree`.
+- **On Windows:** double-click `Play the tree.bat`. Type `1`, `2` or `3` to play a scene, `a` for the whole show, `d` to lower the tree. The PC needs Python and an SSH host called `jingletree`.
 - **On the Pi:** `python jingle_dance.py --scene ceremony --music`
 
 After a scene the tree stays up and lit for 30 minutes, or until `python jingle_dance.py --down`.
@@ -35,6 +36,7 @@ To check a scene without any hardware: `python jingle_dance.py --scene ceremony 
 |---|---|
 | `ceremony.py`, `ceremony_sound.py` | Scene 1: its light, and its music made from the same times |
 | `showoff.py`, `showoff_sound.py` | Scene 2: its moves, and its music |
+| `deck.py`, `deck_sound.py` | Scene 3: its moves, and its music |
 | `show.py` | Joins the scenes into one piece: one program, one sound file, one clock |
 | `orchestra.py` | plays the music of the scenes from single notes of real instruments |
 | `jingle_score.py`, `choreo.py` | the dance, written as a score, and the engine that turns it into motion |
@@ -48,5 +50,5 @@ To check a scene without any hardware: `python jingle_dance.py --scene ceremony 
 
 ## Sounds
 
-- `sounds/ceremony.wav` and `sounds/showoff.wav` are made by the `_sound.py` files from single notes of the [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) orchestra library (CC0). The script fetches the notes it needs, about 130 MB.
+- `ceremony.wav`, `showoff.wav` and `deck.wav` in `sounds` are made by the `_sound.py` files from single notes of the [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) orchestra library (CC0). The script fetches the notes it needs, about 180 MB.
 - The dance uses "Jingle Bells" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), 120 bpm version, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The recording is not in this repo.

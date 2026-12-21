@@ -40,6 +40,7 @@ def window(b, a, z, edge=.6):
 class Dance:
     def __init__(self, bpm, start):
         self.bps, self.start = bpm / 60, start              # beats a second; song time of beat 0
+        self.standing = False                               # True: it begins in the pose of beat -99, where the scene before left it, and not from the middle
         self.keys, self.waves, self.hits, self.moved = {c: [] for c in CH}, [], [], []
     def part(self, beat, words=None, side=1, size=1.0): return Part(self, beat, words or {}, side, size)
     def build(self, length):
@@ -73,7 +74,7 @@ class Dance:
     def servos(self, size=1.0, smooth=.022):
         """the 6 joint angles per tick, inside every limit, corners rounded over a few ticks"""
         P = [np.r_[j1pose(h, R1 * s1, R1 * f1), j2pose(R2 * s2, R2 * f2), max(-J3_MAX, min(J3_MAX, t))] for h, s1, f1, s2, f2, t in
-             self.Y * size * np.minimum(1, self.T)[:, None]]
+             self.Y * (size if self.standing else size * np.minimum(1, self.T)[:, None])]
         n = int(4 * smooth * HZ) + 1; k = np.exp(-.5 * (np.arange(-n, n + 1) / (smooth * HZ)) ** 2); k /= k.sum()
         P = np.array(P); P = np.r_[np.repeat(P[:1], n, 0), P, np.repeat(P[-1:], n, 0)]
         return np.array([np.convolve(P[:, j], k, 'valid') for j in range(6)]).T

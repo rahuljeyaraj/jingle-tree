@@ -1,11 +1,11 @@
 """The orchestra behind the scenes' music: single notes of real instruments from the VSCO 2 Community Edition library (github.com/sgossner/VSCO-2-CE, CC0),
-listed in sounds/vsco-notes.txt; the first run fetches them into sounds/vsco (130 MB). Needs numpy, scipy, soundfile.
+listed in sounds/vsco-notes.txt; the first run fetches them into sounds/vsco (180 MB). Needs numpy, scipy, soundfile.
 
   start(seconds)                                  an empty score
   pluck('harp', 'F4', t, loudness, pan)           harp, glock
   bow('violin', 'A4', from, to, loud, loud, pan)  violin, viola, cello, bass, horn
   add(sound, t, loudness, pan, room)              any recording
-  finish(file, fade)                              adds the hall and writes the wav
+  finish(file, fade, more)                        adds the hall and writes the wav
 """
 import re
 from pathlib import Path
@@ -13,6 +13,7 @@ from urllib.parse import unquote
 from urllib.request import urlopen
 import numpy as np
 import soundfile as sf
+from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 from scipy.signal import fftconvolve, resample_poly, butter, sosfilt
 HERE = Path(__file__).resolve().parent; LIB = HERE / 'sounds' / 'vsco'
 LIB.mkdir(exist_ok=True)
@@ -24,13 +25,13 @@ for url in (HERE / 'sounds' / 'vsco-notes.txt').read_text().split():
         except OSError as e: print('  again:', e)
 R = 48000; NM = 'C C# D D# E F F# G G# A A# B'.split()
 midi = lambda s: 12 * (int(s[-1]) + 1) + NM.index(s[:-1])
-HEAD = dict(harp='KSHarp_', violin='VlnEns_', viola='ViolaEns_', cello='susvib_', bass='BKCtbss_', horn='MOHorn_', glock='glock_')          # their names are an octave low, but for the harp
+HEAD = dict(harp='KSHarp_', violin='VlnEns_susVib_', viola='ViolaEns_susvib_', cello='susvib_', bass='BKCtbss_SusVib_', horn='MOHorn_sus_', glock='glock_')          # their names are an octave low, but for the harp
 BANK = {k: {midi(''.join(re.search(r'_([A-G]#?)(\d)', '_' + p.stem[len(h):]).groups())) + (0 if k == 'harp' else 12): p for p in LIB.glob(h + '*.wav')} for k, h in HEAD.items()}
 STORE = {}
 def note(ins, m):
     """the nearest recording, moved to the pitch, cut to its first sound, all equally loud"""
     if (ins, m) not in STORE:
-        near = min(BANK[ins], key=lambda q: abs(q - m)); assert abs(near - m) <= (3 if ins == 'glock' else 2), (ins, m, near)
+        near = min(BANK[ins], key=lambda q: abs(q - m)); assert abs(near - m) <= (3 if ins in ('glock', 'violin') else 2), (ins, m, near)
         x, r = sf.read(BANK[ins][near], always_2d=True); a = np.abs(x).max(1); x = x[max(0, int(np.argmax(a > .08 * a.max())) - int(.004 * r)):]
         cents = 0
         if ins in ('harp', 'glock'):                      # as recorded the harp is a little flat and the glockenspiel a little sharp: tune both to the strings
@@ -42,11 +43,14 @@ def note(ins, m):
 def start(seconds):
     global y, wet, n
     n = int(seconds * R); y, wet = np.zeros((n, 2)), np.zeros((n, 2))
-def finish(out, fade=1.2):
+def finish(out, fade=1.2, more=1.0):
+    """more: louder than its loudest peak would allow; the few peaks above are turned down for a moment"""
     global y
     rng = np.random.default_rng(1); L = int(2.4 * R); s = np.arange(L) / R; ir = rng.standard_normal((L, 2)) * np.exp(-s / .42)[:, None] * np.minimum(1, s / .015)[:, None]; ir = sosfilt(butter(2, [180, 5200], 'band', fs=R, output='sos'), ir, axis=0); ir /= np.sqrt((ir ** 2).sum(0))
     y += np.stack([fftconvolve(wet[:, k], ir[:, k])[:n] for k in (0, 1)], 1); y = sosfilt(butter(2, 32, 'high', fs=R, output='sos'), y, axis=0)
-    y *= .80 / abs(y).max(); k = int(fade * R); y[-k:] *= np.cos(np.pi / 2 * np.linspace(0, 1, k))[:, None] ** 2
+    y *= .80 * more / abs(y).max()
+    if more > 1: e = np.minimum(1, .80 / np.maximum(maximum_filter1d(abs(y).max(1), int(.02 * R)), 1e-9)); e = minimum_filter1d(e, int(.06 * R)); y *= uniform_filter1d(e, int(.05 * R))[:, None]; y = np.clip(y, -.98, .98)
+    k = int(fade * R); y[-k:] *= np.cos(np.pi / 2 * np.linspace(0, 1, k))[:, None] ** 2
     sf.write(out, y, R, subtype='PCM_16')
     r = [round(float(np.sqrt((y[int(a * R):int((a + 1) * R)] ** 2).mean())), 3) for a in range(int(n / R))]; print('loudness per second:', ' '.join(f'{a}:{v}' for a, v in enumerate(r)), '| the song itself: 0.05 to 0.14')
 def add(x, t, gain, pan=0, room=.35):
