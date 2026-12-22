@@ -95,10 +95,12 @@ class Tree(Level):
         for s in IDS: self.s.w1(s, 40, 1)
         self.q, self.t = q, time.perf_counter()
         self.hist = [q] * 8; self.sag, self.extra, self.run = np.zeros(6), np.zeros(6), None
-    def limits(self, q):
-        if abs(q[3:5]).max() > J2_MAX + 1e-6 or math.hypot(q[3], q[4]) > J2_LEAN + 1e-6: raise Stop(f'program fault: joint 2 told {np.round(q[3:5], 1)}')
-        if abs(q[5]) > J3_MAX + 1e-6: raise Stop(f'program fault: joint 3 told {q[5]:.0f}')
-        if q[:3].max() > ARM_MAX + 1e-6: raise Stop(f'program fault: joint 1 told {np.round(q[:3], 1)}')
+    def limits(self, q, was=None):
+        """was: the pose before. A motor under load can stand a little past its limit (0.1 deg after a deep bow, 2026-12-22): from there it may move, but never further out"""
+        w = np.zeros(6) if was is None else np.asarray(was, float); top = lambda full, now: max(full, now) + 1e-6
+        if abs(q[3:5]).max() > top(J2_MAX, abs(w[3:5]).max()) or math.hypot(q[3], q[4]) > top(J2_LEAN, math.hypot(w[3], w[4])): raise Stop(f'program fault: joint 2 told {np.round(q[3:5], 1)}')
+        if abs(q[5]) > top(J3_MAX, abs(w[5])): raise Stop(f'program fault: joint 3 told {q[5]:.0f}')
+        if q[:3].max() > top(ARM_MAX, w[:3].max()): raise Stop(f'program fault: joint 1 told {np.round(q[:3], 1)}')
     AHEAD = .04         # s. See ahead in step()
     PUSH = np.array([.2, .2, .2, .1, .1, 0])          # deg. Dry friction holds a slow joint until its goal is this far away, then it jumps: so the goal is put that much further on, the way it moves
     STIFF = 64          # for the scenes. Slow sway on the tree, 2026-12-21, with 32 and no push / 64 and this push: motors standing still 18 / 6 % of the time (worst arm), no shaking
@@ -115,7 +117,7 @@ class Tree(Level):
         ahead: where q will be AHEAD s from now. Then each servo gets the speed it needs just now, and a goal a little further on the same way that it never reaches, so it glides.
         Without it they get a new goal every 20 ms at full speed: in slow moves they jump there and wait (measured 2026-12-21: standing still 20 % of the time)"""
         dt = 1 / HZ; d = np.asarray(q, float) - self.q; m = (abs(d) / (vmax * dt)).max()
-        self.q = self.q + (d / m if m > 1 else d); self.limits(self.q)
+        was = self.q; self.q = was + (d / m if m > 1 else d); self.limits(self.q, was)
         if ahead is None: self.extra, self.run = self.extra * .97, None; self.s.goals(self.to_steps(self.q + self.extra), 0)         # speed 0: no limit in the servo, the limit is here
         else:
             g = np.asarray(ahead, float); self.limits(g); way = (g - self.q) / self.AHEAD

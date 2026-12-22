@@ -224,7 +224,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--port', default='/dev/ttyACM0'); ap.add_argument('--dry', action='store_true'); ap.add_argument('--music', action='store_true'); ap.add_argument('--new', action='store_true'); ap.add_argument('--scene', help='a scene by itself, with its own sound: ceremony')
     ap.add_argument('--down', action='store_true', help='lower the tree that a scene left standing'); ap.add_argument('--park', action='store_true', help='with --scene: sit down at the end')
-    ap.add_argument('--part', type=float, nargs=2, default=(0, LENGTH), metavar=('FROM', 'TO'), help='with --music: only these seconds of the song')
+    ap.add_argument('--part', type=float, nargs=2, metavar=('FROM', 'TO'), help='with --music: only these seconds of the song')
     ap.add_argument('--size', type=float, default=1.0); ap.add_argument('--force', type=float, default=100)
     o = ap.parse_args()
     if o.down: print('Sat down, motors off.' if take_over(signal.SIGTERM) else 'The tree is not being held up.'); return
@@ -233,9 +233,11 @@ def main():
     elif o.new:
         import jingle_score; d = jingle_score.make(); Q = d.servos(o.size); body = d.body
     else: Q = path(o.size)
+    o.part = (o.part[0], min(o.part[1], LENGTH)) if o.part else (0, LENGTH)      # only now is it known how long the scene is
     if o.dry:
         t = Tree(o.port, o.force, True); [t.limits(q) for q in Q]; [t.to_steps(q) for q in Q]
         v = np.gradient(Q, 1 / HZ, axis=0); a = np.gradient(v, 1 / HZ, axis=0)
+        print(f'plays from {o.part[0]:.1f} to {o.part[1]:.1f} s of {LENGTH:.1f}')
         print('arms', Q[:, :3].min().round(1), 'to', Q[:, :3].max().round(1), '| joint 2', abs(Q[:, 3:5]).max(0).round(1), '| turn', Q[:, 5].min().round(), 'to', Q[:, 5].max().round())
         print('top speed', abs(v).max(0).round(), 'deg/s | top acceleration', abs(a).max(0).round())
         if not o.new and not o.scene:
@@ -277,7 +279,7 @@ def main():
         t.t = time.perf_counter(); n0 = len(t.trace); last = -1; glow = np.array(lights(o.part[0]), float) if o.scene else np.zeros((N, 3))
         while True:
             T = time.perf_counter() - t0
-            if T >= min(LENGTH, o.part[1]) - .2: break
+            if T >= o.part[1] - .2: break
             lines()
             if stop: raise Stop('told to stop')
             glow = glow + .6 * (lights(T + .03) - glow)      # crisp on the note, without a hard flicker
@@ -290,6 +292,7 @@ def main():
                 skipped += 1; t.s._last = t.s._rej = None; say('  bad reading, carrying on'); t.t = time.perf_counter()
             if int(T) // 16 != last and T > 0: last = int(T) // 16; say(f'  song {T:5.1f} s')
         lag, sp, load, vhi, vlo = tree.group_stats(t, n0)
+        say(f'  played to {T:.1f} s of {LENGTH:.1f}')
         say(f'  lag {np.round(lag, 1)} deg | top speed {np.round(sp)} deg/s | load {np.round(load)} % | supply {vlo:.1f}-{vhi:.1f} V (joint 1, 2, 3)')
         if o.scene and not o.park:
             say(f'Done. Missed replies {t.s.misses}, bad readings {skipped}. The tree stays up, motors on, for {HOLD_MIN} min. To lower it: python jingle_dance.py --down')

@@ -6,10 +6,10 @@
 A new scene: add it to SCENES. It must begin with the light and the pose that the scene before it ends with.
 """
 import numpy as np
-import ceremony, deck, showoff
+import ceremony, deck, showoff, wish
 
-SCENES = [ceremony, showoff, deck]
-START = [0, ceremony.LENGTH - 1.7, ceremony.LENGTH - 1.7 + deck.FROM]                        # a scene begins while the last sound of the one before it fades, so the music never stops
+SCENES = [ceremony, showoff, deck, wish]
+START = [0, ceremony.LENGTH - 1.7]; START += [START[1] + deck.FROM]; START += [START[2] + wish.FROM]      # a scene begins while the last sound of the one before it fades, so the music never stops
 LENGTH = START[-1] + SCENES[-1].LENGTH
 showoff.GOLD = START[1]                                   # the twinkling of scene 1 simply goes on
 TITLE = 'The show'

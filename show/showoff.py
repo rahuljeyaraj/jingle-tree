@@ -45,7 +45,7 @@ def lights(T):
     """the gold, twinkling tree that scene 1 leaves behind. While only the head moves, the rest of the tree is dim, and it lights up as the sway joins; every landing of a hop makes the light swell a little"""
     b = (T - START) / UNIT; c = ceremony.lights(T + GOLD); one = lambda *a: float(window(np.array([b]), *a)[0])
     c[ceremony.K < 2] *= 1 - .65 * one(-3, SWAY + 2, 4)
-    on = one(HOP - 1, HOME, 3); s = (b % 2) * UNIT; c[ceremony.body] *= 1 + on * (.45 * np.exp(-s / .35) - .15)
+    on = one(HOP - 1, HOME, 3); s = (b % 2) * UNIT; c[ceremony.body] *= 1 + on * (.8 * np.exp(-s / .35) - .2)      # 2026-12-22: a bigger swell (was .45 and .15)
     s = T - at(HEY); c *= 1 - .7 * float(np.clip((s + 1.5) / 1.4, 0, 1)) * (s < 0)      # darker and darker before the HEY, then all of it flashes and stays bright
     if s >= 0: f = float(np.exp(-s / .45)); c = c * 1.6 * (1 - f) + HEYGOLD * f; x = c.sum(); c *= min(1, 196 * 255 / max(x, 1))
     return np.minimum(c, 255)

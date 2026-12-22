@@ -5,7 +5,7 @@
   python jingle_dance.py --scene deck --music   plays it on the tree (on the Pi)
 
 Every move lands on a sung word, all parts of the tree together, and stays there a moment; nothing goes against the beat. The same plan four times, so that people soon know what comes:
-  the words     1 to one side, to the other    2 towards the people, back    3 turns to one side, to the other, higher every time    4 side to side, and twice as fast at the end
+  the words     1 to one side, to the other    2 towards the people, back    3 turns to one side, to the other, higher every time    4 the twist: body one way, head and star the other, every beat
   fa la la la la    up in steps, one a beat; stay      la la la LA    one side, other side, and up tall (line 3: three jumps, each bigger; line 4: one more, the highest, on the last chord)
 The light pulses with every note of the tune.
 The light follows the dance: on every strip one bright spot stands as high as the tree does, and higher on the side it leans to; green low, orange in the middle, red at the top.
@@ -21,6 +21,7 @@ TITLE = 'Scene 3: Deck the Halls'; at = lambda line, b: round(START + (line - 1)
 TEXT = [('Deck the halls with boughs of holly', 'fa la la la la, la la la la'), ("'Tis the season to be jolly", 'fa la la la la, la la la la'), ('Don we now our gay apparel', 'fa la la, la la la, la la la'), ('Troll the ancient Yuletide carol', 'fa la la la la, la la la la')]
 WORDS = [(at(n + 1, 8 * k), at(n + 1, 8 * k + 8) + (3 if (n, k) == (3, 1) else 0), w) for n, x in enumerate(TEXT) for k, w in enumerate(x)]
 D = None
+TWIST_WAY = [2.0] + [1.0] * 7                                    # beats: each way of the twist. Longer where it comes down a lot, so joint 1 brakes softly
 def make():
     global D
     d = Dance(60 / Q, START); d.standing = True; p = d.part(0); p.to(-99, 1, h=showoff.TALL, f1=-.2, f2=-.45)
@@ -39,9 +40,8 @@ def make():
     p = d.part(32); bounce(-.9, 7.6)                                                                # 3 DON we NOW our GAY apPArel
     for n, (b, k) in enumerate(((0, 1), (2, -1), (4, 1), (6, -1))): pose(b, 1.4, h=-2 + 3 * n, t=36 * k, s1=.35 * k, s2=.75 * k)
     for b, x in ((8, dict(h=-9)), (9, dict(h=6, **side(1, .5))), (10, dict(h=-8)), (11, dict(h=12, **side(-1, .5))), (12.6, dict(h=-10, f2=.2)), (14, dict(h=26, f2=-.3))): pose(b, 1.0 if b < 12 else 1.4, **x)
-    p = d.part(48); p.to(0, 1.6, h=8); bounce(-.9, 3.9)                                             # 4 TROLL the ANcient YULE - TIDE - CA - ROL
-    for b, k in ((0, 1), (2, -1), (4, 1)): pose(b, 1.3, **side(k, 1.05))
-    for b, k in ((5, -1), (6, 1), (7, -1)): pose(b, 1.0, h=8, **side(k, .62))
+    p = d.part(48)                                                                                  # 4 TROLL the AN-cient YULE-tide CA-rol: the twist (2026-12-22, chosen from art/scene3_options.html)
+    for b in range(8): j = 1 if b % 2 else -1; pose(b, TWIST_WAY[b], h=-10 + 3 * b, s1=.55 * j, s2=-.75 * j, t=-20 * j)     # on every beat the body one way, head and star the other, low and rising
     falala(1); pose(15, 1.0, h=2, f2=.2); pose(16, 1.05, h=22, f2=-.3)                              # and the last chord
     for n in range(3): pose(18 + 2 * n, 1.3, h=26 - 2 * n, **side((-1) ** n, .5 - .15 * n))         # it goes on in small, until the sound is gone
     d.build(LENGTH); D = d; return d

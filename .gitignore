@@ -13,3 +13,8 @@ show/*-last-run.json
 show/brightness.txt
 show/holding.pid
 .pio/
+
+# Stereo calibration pictures (photos of the room) and the result: made on the Pi by show/stereo.py
+show/calib/pairs/
+show/calib/floor_*.png
+show/stereo.npz

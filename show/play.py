@@ -2,14 +2,15 @@
 The Pi does the work (play.sh); this only sends the commands, so the window can be closed at any time."""
 import os, subprocess, sys
 MADE = os.path.getmtime(__file__)
-SCENES = {'1': ('Scene 1, lighting up the tree', 'ceremony'), '2': ('Scene 2: head, sway, hop, hey', 'showoff'), '3': ('Scene 3: Deck the Halls', 'deck'), 'a': ('the whole show', 'show')}
+SCENES = {'1': ('Scene 1, lighting up the tree', 'ceremony'), '2': ('Scene 2: head, sway, hop, hey', 'showoff'), '3': ('Scene 3: Deck the Halls', 'deck'), '4': ('Scene 4: We Wish You a Merry Christmas', 'wish'), 'a': ('everything, all four scenes, 110 seconds', 'show')}
 MENU = '''
+  a       play everything: all the scenes, one after the other, without a break
   1       play Scene 1: lighting up the tree
   2       play Scene 2: head, sway, hop, hey
   3       play Scene 3: Deck the Halls
-  a       play the whole show, without a break
-  n       play only the newest part: the end of Scene 2, the HEY and Scene 3
-  Enter   play the same again
+  4       play Scene 4: We Wish You a Merry Christmas
+  n       play only the newest part: the end of Scene 3, and Scene 4
+  Enter   play the same again (the first time: everything)
   g       play only the star and the glow of Scene 1
   20      brightness: any number from 5 to 100
   d       lower the tree (do this before you switch the power off)
@@ -25,16 +26,16 @@ def clear_keys():
         while msvcrt.kbhit(): msvcrt.getwch()
     except ImportError: pass
 
-print('JINGLE TREE' + '\n' + MENU); last = '1'; first = sys.argv[1:2]
+print('JINGLE TREE' + '\n' + MENU); last = 'a'; first = sys.argv[1:2]
 while True:
     clear_keys()
-    try: k = first.pop() if first else input('Type 1, 2, 3, n or a, then Enter > ').strip().lower() or last
+    try: k = first.pop() if first else input('Type a (everything), 1, 2, 3, 4 or n, then Enter > ').strip().lower() or last
     except (EOFError, KeyboardInterrupt): break
     try:
         if os.path.getmtime(__file__) != MADE: print('(updated)'); subprocess.run([sys.executable, __file__, k]); break      # this file has changed: carry on with the new one
         if k in (*SCENES, 'g', 'n'): last = k
         if k in SCENES: r = play(k)
-        elif k == 'n': print('Playing the newest part...'); r = pi('bash motion/play.sh show --part 57 999')
+        elif k == 'n': print('Playing the newest part...'); r = pi('bash motion/play.sh show --part 87 999')
         elif k == 'g': print('Playing the star and the glow...'); r = pi('bash motion/play.sh ceremony --part 9 18')
         elif k == 'd': print('Lowering the tree...'); r = pi('bash motion/play.sh down')
         elif k.isdigit() and 5 <= int(k) <= 100: r = pi(f'cd motion && ~/venv/bin/python bright.py {int(k)}')
