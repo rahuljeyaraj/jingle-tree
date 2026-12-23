@@ -3,7 +3,7 @@
 A Christmas tree that dances and glows.
 
 <p align="center">
-  <img src="https://github.com/rahuljeyaraj/jingle-tree/releases/download/media/jingle-tree.gif" width="270" alt="The Jingle Tree lights up from the bottom, then dances to Deck the Halls and bows in changing colours">
+  <img src="https://github.com/rahuljeyaraj/jingle-tree/releases/download/media/jingle-tree.gif" width="300" alt="The Jingle Tree dancing, lit from the inside">
 </p>
 
 Jingle Tree is a 62 cm, 3D-printed tree in three layers. Six serial bus servos inside
