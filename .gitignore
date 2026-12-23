@@ -9,6 +9,7 @@ Thumbs.db
 show/sounds/vsco/
 show/sounds/jingle_bells_120.wav
 show/sounds/show.wav
+show/sounds/demo_*.wav
 show/*-last-run.json
 show/brightness.txt
 show/holding.pid

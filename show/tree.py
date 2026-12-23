@@ -269,8 +269,11 @@ def j2clamp(a, b):
     return (a, b) if L <= J2_LEAN else (a * J2_LEAN / L, b * J2_LEAN / L)
 
 J2_TURN = 156.0     # deg. By hand (2026-12-21): joint 2's true front is 65 deg in the plane of motors 4 and 5, true left -23: turned, not mirrored
+J2_RIGHT = 3.0      # deg to YOUR RIGHT added to every lean of joint 2: told to stand straight, the top two tiers leaned to the left (2026-12-23, by eye).
+                    # 3 is a first try, like joint 1's. A full lean to the right loses it (J2_LEAN)
 def j2pose(lx=0.0, ly=0.0):
     """motors 4 and 5 for joint 2 leaning lx deg to YOUR RIGHT, ly deg TOWARDS YOU. A lean too big for a motor is made smaller, in the same direction"""
+    lx = lx + J2_RIGHT
     L, a = min(J2_LEAN, math.hypot(lx, ly)), math.radians(J2_TURN) + math.atan2(-ly, lx)
     a, b = L * math.cos(a), L * math.sin(a); k = min(1.0, J2_MAX / max(abs(a), abs(b), 1e-9)); return a * k, b * k
 
