@@ -12,7 +12,7 @@ Every part is in [`models/`](../models), as STEP and 3MF, already turned the way
 |---|---|---|
 | Frame, plates, arms, rods, supports | PLA | On a Creality K1C, PLA jammed after the first layer until the lid and door were left open. |
 | Lower two shells (petals) | White ABS, 2 walls | Enough light comes through. |
-| Top shell | White PLA, thin walls | Thick PLA is dim. With walls under 0.45 mm, set the slicer's wall generator to Arachne: Classic drops walls that thin. |
+| Top shell | White PLA, file 18b, 1 wall of 0.42 mm | Thick PLA is dim. Set the slicer's wall generator to Arachne: Classic drops a wall this thin. |
 | Star | | Prints standing on its two lower points and its neck: use a brim, no supports. |
 | Fits | | 0.15 mm gap a side for round pegs; the long hex of the collar needed 0.3 mm. |
 
