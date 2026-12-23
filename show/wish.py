@@ -13,6 +13,7 @@ The light: one strong colour at a time, always on the move, up or down the tree,
   line 1 red and line 2 green climb layer by layer, with the part that moves; on the jump a bright ring shoots up to the star and falls back
   line 3 purple pours down from the star while it bows, and flashes from the bottom up when it rises
   line 4 gold comes with the stairs, a third of the tree a step; YEAR: all of it, and the star
+  the star always takes the colour of the line, as soon as it reaches it
 """
 import numpy as np
 import deck
@@ -42,9 +43,9 @@ def make():
     for b, h in ((22.5, 20), (23.7, 34), (25, 20), (26.2, 32)): go(b, 1.15, h=h)                     # two hops for joy, and it stays tall
     d.build(LENGTH); D = d; return d
 SHADES = np.array([[rgb(255, 0, 0), rgb(255, 16, 0)], [rgb(0, 170, 12), rgb(12, 230, 4)], [rgb(95, 0, 255), rgb(200, 0, 255)], [rgb(255, 66, 0), rgb(255, 135, 22)]])      # red, green, purple, gold: each with a second shade that runs through it
-STAR = rgb(255, 165, 75); UP = np.where(body, (K + Y) / 3, 1.0)                                       # where a lamp is on the whole tree: 0 the lowest, 1 the star
+UP = np.where(body, (K + Y) / 3, 1.12)                                       # where a lamp is on the whole tree: 0 the lowest, 1 the top row, the star a step above it, so that what climbs reaches it last
 STAIR = np.where(body, np.minimum(K, 2), 2)
-COMES = np.array([np.where(body, at(6 * n) + Q * K - .16 + .30 * Y, at(6 * n + 2)) for n in (0, 1)] + [at(12) - .45 + .75 * (1 - UP), at(18) + Q * STAIR - .12 + .20 * Y])      # when each colour reaches each lamp
+COMES = np.array([np.where(body, at(6 * n) + Q * K - .16 + .30 * Y, at(6 * n + 2) + .18) for n in (0, 1)] + [at(12) - .45 + .75 * (1 - UP), np.where(body, at(18) + Q * STAIR - .12 + .20 * Y, at(18) + Q * 2 + .12)])      # when each colour reaches each lamp
 bump = lambda x, w: np.exp(-(x / w) ** 2)
 def lights(T):
     b = (T - START) / Q; c = np.zeros((196, 3)); run = .5 + .5 * np.sin(2 * np.pi * (1.5 * UP - T / .8))      # bright and dim run up the tree, all the time
@@ -59,7 +60,7 @@ def lights(T):
     if b > 20.5: level = np.maximum(level, np.exp(-abs(T - at(21) - .10 * UP) / (.12 if T < at(21) + .1 * UP.min() else .9)))      # YEAR: everything
     for x in (23.7, 26.2): level = np.maximum(level, .9 * bump(UP - (T - at(x) + .2) / .40, .20))     # a ring up with each hop
     c = c * np.clip(level, 0, 1)[:, None]
-    hit = max([float(np.exp(-abs(T - at(x)) / .25)) for x in (2, 3, 8, 9, 11.3, 15, 21)]); c[192:] = STAR * (.3 + .7 * max(hit, float(np.exp(-max(0, T - at(21)) / 1.5)) if b > 21 else 0))
+    hit = max([float(np.exp(-abs(T - at(x)) / .25)) for x in (2.45, 3, 8.45, 9, 11.3, 15, 21)]); c[192:] = (two[192:, 0] + (two[192:, 1] - two[192:, 0]) * run[192:, None]) * np.maximum(level[192:], .3 + .7 * max(hit, float(np.exp(-max(0, T - at(21)) / 1.5)) if b > 21 else 0))[:, None]      # the star in the colour of the line, and the waves that run up the tree run through it too
     if (now < 0).any(): c = np.where((now < 0)[:, None], deck.lights(FROM + T), c)                    # until the red comes, the light of scene 3 stays
     s = c.sum(); return np.clip(c * min(1, 196 * 255 / max(s, 1)), 0, 255)
 if __name__ == '__main__':
