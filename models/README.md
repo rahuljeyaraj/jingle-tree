@@ -3,6 +3,7 @@
 Every part as STEP (to edit) and 3MF (to slice), already turned the way it prints.
 The number at the end of a name is how many to print: `x4` means four.
 How to print them: [docs/BUILD.md](../docs/BUILD.md).
+The Fusion scripts that build every part with a real timeline: [models/fusion](fusion/README.md).
 
 | Files | Part of | What they are |
 |---|---|---|

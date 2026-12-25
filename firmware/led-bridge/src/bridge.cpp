@@ -1,5 +1,5 @@
 // One USB cable from the Pi does both jobs: servos and LEDs.
-// Board: Seeed XIAO ESP32-S3 Sense on the Seeed Bus Servo Driver Board for XIAO.
+// Board: Seeed XIAO ESP32-S3 on the Seeed Bus Servo Driver Board for XIAO.
 //
 //   Pi --USB--> XIAO --D6/D7 (1 Mbaud)--> servo bus (6 x ST3215)
 //                    --D10--------------> LED strip (WS2812B)

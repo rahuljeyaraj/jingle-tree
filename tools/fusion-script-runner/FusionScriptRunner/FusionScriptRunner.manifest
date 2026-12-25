@@ -1,0 +1,10 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "author": "Jingle Tree",
+  "description": {"": "Runs Python scripts dropped into a folder (default ~/FusionScriptRunner/inbox) inside Fusion, one at a time, and logs their output."},
+  "version": "1.0.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true,
+  "runOnStartup": false
+}

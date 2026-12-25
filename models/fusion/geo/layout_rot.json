@@ -1,0 +1,132 @@
+{
+ "25 round base": [
+  0,
+  0,
+  15
+ ],
+ "05 stem": [
+  90,
+  -90,
+  90
+ ],
+ "04 base plate": [
+  0,
+  0,
+  30
+ ],
+ "01 arm": [
+  90,
+  -30,
+  0
+ ],
+ "02 rod with ball": [
+  -75,
+  0,
+  90
+ ],
+ "06 insert": [
+  -90,
+  -75,
+  20
+ ],
+ "03 top plate": [
+  0,
+  0,
+  40
+ ],
+ "ST3215 Servo": [
+  90,
+  0,
+  90
+ ],
+ "14 layer 1 petal": [
+  60,
+  -45,
+  110
+ ],
+ "15 layer 1 strip support": [
+  15,
+  -60,
+  155
+ ],
+ "20 layer 1 LED ring": [
+  0,
+  0,
+  90
+ ],
+ "21 layer 1 strut": [
+  90,
+  0,
+  60
+ ],
+ "21b layer 1 strut at 45": [
+  -90,
+  0,
+  60
+ ],
+ "07 joint 2 motor holder": [
+  0,
+  0,
+  65
+ ],
+ "09 joint 2 bracket": [
+  -90,
+  -90,
+  0
+ ],
+ "10 joint 2 top plate": [
+  0,
+  0,
+  30
+ ],
+ "16 layer 2 petal": [
+  -60,
+  -45,
+  70
+ ],
+ "17 layer 2 strip support": [
+  -60,
+  0,
+  80
+ ],
+ "22 layer 2 LED crown": [
+  0,
+  0,
+  90
+ ],
+ "11 joint 3 motor holder": [
+  0,
+  0,
+  100
+ ],
+ "12 hub": [
+  0,
+  0,
+  65
+ ],
+ "13 mast": [
+  -90,
+  -90,
+  90
+ ],
+ "18 layer 3 shell": [
+  0,
+  0,
+  90
+ ],
+ "19 layer 3 strip support": [
+  0,
+  -60,
+  0
+ ],
+ "23 layer 3 collar": [
+  -60,
+  30,
+  140
+ ],
+ "24 star": [
+  -90,
+  -15,
+  40
+ ]
+}

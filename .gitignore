@@ -19,3 +19,8 @@ show/holding.pid
 show/calib/pairs/
 show/calib/floor_*.png
 show/stereo.npz
+
+# Fusion scripts' output (STEP files and pictures) and the build123d reference STEPs; a local runner folder setting
+models/fusion/out/
+models/fusion/ref/
+tools/fusion-script-runner/FusionScriptRunner/settings.json

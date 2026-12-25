@@ -39,7 +39,7 @@ words of the song, and the same times build the music, so sound, motion and ligh
 
 - 6 × Feetech STS3215 (ST3215) 7.4 V serial bus servos
 - Raspberry Pi 4, with Seeed ReSpeaker 2-Mics Pi HAT v2.0 and a small speaker for the music
-- Seeed Studio XIAO ESP32-S3 (Sense) and Seeed Bus Servo Driver Board for XIAO
+- Seeed Studio XIAO ESP32-S3 and Seeed Bus Servo Driver Board for XIAO
 - WS2812B LED strip, 60 LEDs/m, 5 V (one 5 m roll)
 - 12 V power adapter and two adjustable buck converters: 7.5 V for the servos, 5 V for the LEDs
 - 2000 µF of capacitors on the servo supply, against voltage spikes when the tree brakes
