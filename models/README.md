@@ -14,6 +14,7 @@ The Fusion scripts that build every part with a real timeline: [models/fusion](f
 | 14, 15, 20, 21 | Layer 1 | petals (x4), LED strip supports (x8), LED ring, struts (x3) |
 | 16, 17, 22 | Layer 2 | petals (x4), LED strip supports (x8), LED crown |
 | 18 or 18b, 19, 23, 24 | Layer 3 | shell, LED strip supports (x6), collar, star |
+| 26, 27 | Gift boxes | covers over the two power boards (x2), cover over the Pi, with an opening for its USB and LAN ports |
 
 Print one top shell: 18b, with a single 0.42 mm wall, lets more light through and is the one on the tree. 18 is the thicker first version.
 
