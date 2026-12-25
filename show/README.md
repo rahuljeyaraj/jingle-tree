@@ -42,7 +42,7 @@ The full guide, with wiring and calibration, is in [docs/BUILD.md](../docs/BUILD
 2. Copy the `.py`, `.json` and `.sh` files of this folder to `~/motion`, and the `.wav` files of `sounds` to `~/music`.
 3. Make a Python environment in `~/venv` with `numpy` and Feetech's `scservo_sdk`.
 4. Flash [`firmware/led-bridge`](../firmware/led-bridge) to the XIAO ESP32-S3. It carries the servos and the LEDs over one USB cable.
-5. The two `.json` files hold the zero positions of **this** tree. For another tree run `python joint1.py watch` and `level`, and set `joints23-home.json` to your own servo counts first.
+5. The two `.json` files hold the zero positions of **this** tree. For another tree run `python joint1.py watch` and `level`, and `python joints23_home.py` for `joints23-home.json`.
 
 ## Files
 
@@ -58,6 +58,7 @@ The full guide, with wiring and calibration, is in [docs/BUILD.md](../docs/BUILD
 | `jingle_dance.py` | the player: motors, LEDs and music together |
 | `tree.py`, `joint1.py` | the three joints: geometry, limits, safety stops |
 | `servo_setid.py` | gives a new servo its ID (one servo on the bus at a time), then tests it |
+| `joints23_home.py` | saves the home of the waist and head (`joints23-home.json`): motors 4, 5, 6 off, you set the pose by hand |
 | `leds.py`, `bright.py` | the 196 LEDs, and their brightness |
 | `rainbow.py` | LED test before the shells: a rainbow flowing along all 196 LEDs; the motors stay as they are |
 | `play.py`, `play.sh`, `Play the tree.bat` | the window on the PC |
