@@ -57,6 +57,7 @@ The full guide, with wiring and calibration, is in [docs/BUILD.md](../docs/BUILD
 | `jingle_score.py`, `choreo.py` | the dance, written as a score, and the engine that turns it into motion |
 | `jingle_dance.py` | the player: motors, LEDs and music together |
 | `tree.py`, `joint1.py` | the three joints: geometry, limits, safety stops |
+| `servo_setid.py` | gives a new servo its ID (one servo on the bus at a time), then tests it |
 | `leds.py`, `bright.py` | the 196 LEDs, and their brightness |
 | `play.py`, `play.sh`, `Play the tree.bat` | the window on the PC |
 | `jingle_play.py` | plays the dance with the music coming from the PC |

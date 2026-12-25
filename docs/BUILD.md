@@ -26,10 +26,12 @@ across the servo supply: when the tree brakes on the way down, the servos push t
 
 ## 3. Flash the XIAO
 
-On the Seeed Bus Servo Driver Board, take the "TTL Model" jumper off and leave the JP1/JP2 pads
-on the back open. Open [`firmware/led-bridge`](../firmware/led-bridge) in PlatformIO and upload,
+Before the XIAO goes on the Seeed Bus Servo Driver Board, take the board's "TTL Model" jumper off and
+leave the JP1/JP2 pads on the back open. Don't connect the servos yet: they get their IDs in step 6.
+
+Plug the XIAO's USB into the PC, open [`firmware/led-bridge`](../firmware/led-bridge) in PlatformIO and upload,
 or run `pio run -t upload` in that folder. If the board is not found, hold the XIAO's BOOT button
-while plugging in the USB. Servos go on the board's bus (D6/D7), the LED data line on D10.
+while plugging in the USB. Then plug it into the Pi. Servos go on the board's bus (D6/D7), the LED data line on D10.
 
 ## 4. Set up the PC
 
@@ -69,10 +71,18 @@ notes is optional: the `*_sound.py` scripts fetch about 180 MB of samples and al
 
 ## 6. Set the servo IDs
 
-New servos all answer as ID 1. Connect them one at a time and give them IDs 1 to 6
-(joint 1: 1, 2, 3; joint 2: 4, 5; head: 6) with Feetech's setup software or the SDK, and label
-each one. Seen from above, servos 1, 2 and 3 go clockwise round joint 1. If the tree later leans
-the mirror way, swap two numbers in `LEGS` at the top of `joint1.py`.
+All six servos share one cable, and each acts only on messages with its own ID. New servos all answer
+as ID 1. Plug in **one** servo at a time and, on the Pi, run
+
+```
+python servo_setid.py /dev/ttyACM0 4
+```
+
+with the new ID last: joint 1 (hips): 1, 2, 3; joint 2 (waist): 4, 5; head: 6. The script stops if it finds
+more than one servo, saves the ID in the servo, then turns it about 45 degrees each way and back and
+prints PASS: do this before the arms go on. Label each one. Seen from above, servos 1, 2 and 3 go
+clockwise round joint 1. If the tree later leans the mirror way, swap two numbers in `LEGS` at the
+top of `joint1.py`.
 
 ## 7. Build joint 1 and calibrate it
 
