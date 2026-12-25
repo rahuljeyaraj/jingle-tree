@@ -8,13 +8,13 @@ The `.json` files and trims in `show/` were measured on the original tree; steps
 Every part is in [`models/`](../models), as STEP and 3MF, already turned the way it prints.
 `x4` in a name means print four. See [`models/README.md`](../models/README.md) for what each part is.
 
-| What | Plastic and settings | Notes |
-|---|---|---|
-| Frame, plates, arms, rods, supports | PLA | On a Creality K1C, PLA jammed after the first layer until the lid and door were left open. |
-| Lower two shells (petals) | White ABS, 2 walls | Enough light comes through. |
-| Top shell | White PLA, file 18b, 1 wall of 0.42 mm | Thick PLA is dim. Set the slicer's wall generator to Arachne: Classic drops a wall this thin. |
-| Star | | Prints standing on its two lower points and its neck: use a brim, no supports. |
-| Fits | | 0.15 mm gap a side for round pegs; the long hex of the collar needed 0.3 mm. |
+| What | Colour |
+|---|---|
+| Star and all shells (the petals and the top shell) | White, so the light shows through |
+| Base and stem (files 25 and 5) | Brown |
+| Everything else | Any colour you like |
+
+Fits: a 0.15 mm gap a side for round pegs; the long hex of the collar needed 0.3 mm.
 
 ## 2. Set the power supplies before connecting anything
 
