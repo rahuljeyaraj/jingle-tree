@@ -3,7 +3,8 @@
   python joints23_home.py --port /dev/ttyACM0
 
 Motors 4, 5 and 6 go off, so you can move them by hand. Stand the waist straight (both motors), turn the star to face the front,
-hold it there and press Enter: their positions are saved. The old file is kept as joints23-home.json.bak. Moves nothing.
+hold it there and press Enter: their positions are saved, and the star-front pose becomes servo 6's own middle (2048),
+so the head has room to turn 120 deg each way. The old file is kept as joints23-home.json.bak. Moves nothing.
 """
 import argparse, json, shutil, sys, threading, time
 from pathlib import Path
@@ -38,8 +39,13 @@ def main():
         print('\r  servo 4: %s   servo 5: %s   servo 6: %s   ' % tuple(pos(s) for s in IDS), end='', flush=True)
         time.sleep(.3)
     q = [pos(s) for s in IDS]
+    if None in q: p.closePort(); sys.exit('\nA servo did not answer. Nothing saved.')
+    # the head turns up to 120 deg each way from home: make "star to the front" servo 6's own middle (2048), so both ways have room.
+    # 128 on torque: the present position becomes 2048, kept in the servo (as joint1.py level does). It is busy saving and may not answer.
+    ph.write1ByteTxRx(p, 6, 40, 128); time.sleep(.5); p.clearPort(); ph.write1ByteTxRx(p, 6, 40, 0); time.sleep(.2)
+    q[2] = pos(6)
     p.closePort()
-    if None in q: sys.exit('\nA servo did not answer. Nothing saved.')
+    if q[2] is None or abs(q[2] - 2048) > 12: sys.exit(f'\nServo 6 did not take the new middle (reads {q[2]}). Nothing saved.')
     if HOME.exists(): shutil.copy(HOME, HOME.with_name(HOME.name + '.bak'))
     HOME.write_text(json.dumps({'4': q[0], '5': q[1], '6': q[2], 'made': time.strftime('%Y-%m-%d %H:%M'),
                                 'note': 'servo counts: joint 2 straight in both motors; joint 3: the star looks to the front'}, indent=1))
