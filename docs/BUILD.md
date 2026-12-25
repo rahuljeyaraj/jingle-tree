@@ -96,7 +96,8 @@ top of `joint1.py`.
 ## 8. Add joint 2, joint 3, the LEDs and the shells
 
 Bottom to top. Mount the LED strips (all running bottom to top) and their supports before the
-shells. Stand joint 2 straight, turn the star to face the front, read the positions of servos 4, 5
+shells, and test them while they are still easy to reach: `python rainbow.py --port /dev/ttyACM0`
+runs a rainbow along all 196 LEDs (Ctrl+C stops it). Stand joint 2 straight, turn the star to face the front, read the positions of servos 4, 5
 and 6, and put them in `joints23-home.json`.
 
 `python tree.py slow --port /dev/ttyACM0` then moves each joint on its own, slowly, then all three together: the place
