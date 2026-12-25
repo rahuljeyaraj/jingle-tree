@@ -19,5 +19,5 @@ Print one top shell: 18b, with a single 0.42 mm wall, lets more light through an
 
 Number 8 was a ring the tree no longer needs.
 
-The pins are bent wire, not printed: 2 mm for the hinges, 1.2 mm through the balls.
+The pins are bent 1.2 mm wire, not printed: the same wire for every pin.
 The ball joint sizes come from [this MakerWorld design](https://makerworld.com/en/models/3491551); the rods are drawn new around them.
