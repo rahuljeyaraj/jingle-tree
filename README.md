@@ -43,7 +43,7 @@ words of the song, and the same times build the music, so sound, motion and ligh
 - WS2812B LED strip, 60 LEDs/m, 5 V (one 5 m roll)
 - 12 V power adapter and two adjustable buck converters: 7.5 V for the servos, 5 V for the LEDs
 - 2000 µF of capacitors on the servo supply, against voltage spikes when the tree brakes
-- PLA for the frame, white ABS and PLA for the shells, 1.2 mm wire for all pins, M3 bolts and nuts
+- 3D printed frame and white shells, 1.2 mm wire for all pins, M3 bolts and nuts
 - Optional: two USB webcams for the puppet and listening modes
 
 ## What is here
