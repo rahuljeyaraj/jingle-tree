@@ -10,7 +10,7 @@ Every part is in [`models/`](../models), as STEP and 3MF, already turned the way
 
 | What | Colour |
 |---|---|
-| Star and all petals and the top shell | White, so the light shows through |
+| The star, all the petals and the top shell | White, so the light shows through |
 | Base and stem (files 25 and 5) | Brown |
 | Everything else | Any colour you like |
 
